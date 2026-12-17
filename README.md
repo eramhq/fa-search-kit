@@ -47,7 +47,7 @@ adapters take the engine you already use and never import one themselves.
 | profile | what it does | gzip |
 |---|---|---:|
 | `light` | normalize (Arabic ي/ك/ة, hamza forms, digits, diacritics, stretched letters, ZWNJ cleanup) + tokenize (rejoin «می روم», «کتاب ها») | in the core |
-| `standard` (default) | + Snowball's Persian stemmer (3.1.1) with the fixes it needs: joined «میروم», closed suffixes after a half-space, compound parts, both half-space spellings, آ typed as ا, glued Persian + digits/Latin («آیفون16» ↔ «آیفون ۱۶») | core: **4.98 KB** |
+| `standard` (default) | + Snowball's Persian stemmer (3.1.1) with the fixes it needs: joined «میروم», closed suffixes after a half-space, compound parts, both half-space spellings, آ typed as ا, glued Persian + digits/Latin («آیفون16» ↔ «آیفون ۱۶») | core: **4.90 KB** |
 | `full` | + `fa-search-kit/lexicon`: present → past verb stems («می‌روم», «رفتند» → «رفت»), possessive clitics, broken plurals (کتب → کتاب), Academy dual-hamza spellings (مسئله ↔ مسأله, هیئت ↔ هیأت, مسئول ↔ مسؤول), a keep list against over-stemming, ~580 inflected forms («نویسندگان» → «نویسنده»), and `extendLexicon` for custom brands/synonyms | + 11.34 KB |
 
 The browser adapters add roughly 0.1–0.6 KB to the core in the measurement below.

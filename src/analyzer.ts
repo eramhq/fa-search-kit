@@ -61,7 +61,7 @@ const FULL_CLITICS: CliticOptions = { zwnj: true, plural: true, joinedMin: 3, si
 const JOINED_SUFFIX = /^(.{2,}?)(هایی|های|ها)$/;
 
 /** Parts of a ZWNJ compound, with prefixes and suffixes left on their host: «کتاب‌خانه‌ها» → کتاب, خانه‌ها. */
-const AFFIX = /^(?:ن?می|ی|ای|ام|ات|اش|ایم|اید|اند|ها|های|هایی|هایم|هایت|هایش|مان|تان|شان|هایمان|هایتان|هایشان|تر|ترین)$/;
+const AFFIX = /^(?:ن?می|ی|ا(?:ی[مد]?|[متش]|ند)|ها(?:ی(?:ی|[متش]|[متش]ان)?)?|[متش]ان|تر(?:ین)?)$/;
 function parts(token: string): string[] {
   const out: string[] = [];
   let prefix = "";

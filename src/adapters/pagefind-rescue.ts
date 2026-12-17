@@ -70,7 +70,7 @@ export interface PagefindSearch {
 }
 
 /** A word as Pagefind indexes it: lowercased, marks stripped after NFD, joined at ZWNJ. */
-const indexed = (w: string) => w.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("\u200c", "");
+const indexed = (w: string) => w.toLowerCase().normalize("NFD").replace(/\p{M}|\u200c/gu, "");
 
 /**
  * Whether the index knows a word. A result count cannot tell: Pagefind finds a word it

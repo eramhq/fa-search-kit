@@ -64,8 +64,8 @@ export interface CliticOptions {
 }
 
 /** Endings that follow a ZWNJ only as suffixes: ezafe/indefinite ی, copula and person endings, possessives, plural. */
-const CLOSED = new Set(["ی", "ای", "ام", "ات", "اش", "ایم", "اید", "اند", "ها", "های", "هایی", "هایم", "هایت", "هایش"]);
-const PLURAL_CLITICS = new Set(["مان", "تان", "شان", "هایمان", "هایتان", "هایشان"]);
+const CLOSED = /^(?:ی|ا(?:ی[مد]?|[متش]|ند)|ها(?:ی(?:ی|[متش])?)?)$/;
+const PLURAL_CLITICS = /^(?:های)?[متش]ان$/;
 /** Verb forms end in a person ending, or in the past stem's ت/د. */
 const VERB_END = /(?:[مید]|ند|ت)$/;
 /** Snowball's derivational suffixes (its inflectional ones are ها ات ان گان یان ین تر ترین اش ام های). */
@@ -103,7 +103,7 @@ export class Stemmer {
     const z = w.lastIndexOf(ZWNJ);
     if (z > 0) {
       const tail = w.slice(z + 1);
-      if ((this.o.closedSplit && CLOSED.has(tail)) || ((this.c.zwnj || this.c.plural) && PLURAL_CLITICS.has(tail))) {
+      if ((this.o.closedSplit && CLOSED.test(tail)) || ((this.c.zwnj || this.c.plural) && PLURAL_CLITICS.test(tail))) {
         return this.word(w.slice(0, z));
       }
     }

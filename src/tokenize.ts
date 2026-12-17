@@ -18,14 +18,14 @@ export interface Token {
 const WORD = new RegExp(`[${FA}]{2}[${FA}\\p{M}\\u200C]+|(?:(?![${FA}]{2}[${FA}\\u200C])[\\p{L}\\p{N}\\p{M}\\u200C])+`, "gu");
 /** Only spaces between the two words: never across punctuation or a line break. */
 const GAP = /^[^\S\n\r\u2028\u2029]+$/;
-const PREFIXES = new Set(["می", "نمی"]);
-const SUFFIXES = new Set(["ها", "های", "هایی", "هایم", "هایت", "هایش", "هایمان", "هایتان", "هایشان", "تر", "ترین"]);
+const PREFIXES = /^ن?می$/;
+const SUFFIXES = /^(?:ها(?:ی(?:ی|[متش]|[متش]ان)?)?|تر(?:ین)?)$/;
 /**
  * Verb endings, ezafe ی, indefinite ای and possessive اش: written joined after a
  * consonant, so a spaced one is its own word there (the vocative «ای خدا»). Only
  * after a vowel letter is the space a half-space typed wrong («خسته اید», «نامه ای»).
  */
-const VOWEL_SUFFIXES = new Set(["ی", "ای", "ام", "اش", "اید", "ایم", "اند"]);
+const VOWEL_SUFFIXES = /^(?:ی|ا(?:ی[مد]?|[مش]|ند))$/;
 const VOWEL_END = /[هاوی]$/;
 
 export function tokenize(n: Normalized, rejoin = true): Token[] {
@@ -37,8 +37,8 @@ export function tokenize(n: Normalized, rejoin = true): Token[] {
     const prev = tokens.at(-1);
     const gap = prev ? n.text.slice(prev.e, w.s) : "";
     if (rejoin && prev && GAP.test(gap) && ARABIC.test(prev.text) && ARABIC.test(w.text)) {
-      const joinPrefix = PREFIXES.has(prev.text) && w.text.length >= 2;
-      const joinSuffix = SUFFIXES.has(w.text) || (VOWEL_SUFFIXES.has(w.text) && VOWEL_END.test(prev.text));
+      const joinPrefix = PREFIXES.test(prev.text) && w.text.length >= 2;
+      const joinSuffix = SUFFIXES.test(w.text) || (VOWEL_SUFFIXES.test(w.text) && VOWEL_END.test(prev.text));
       if (joinPrefix || joinSuffix) {
         prev.text += ZWNJ + w.text;
         prev.e = w.e;

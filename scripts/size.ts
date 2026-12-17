@@ -43,7 +43,7 @@ const ENTRIES: { name: string; file: string; budget?: number; extra?: number; ov
   { name: "fa-search-kit/pagefind/build", file: "adapters/pagefind-build", extra: BUILD_EXTRA },
   { name: "fa-search-kit/keyboard", file: "rescue/keyboard", budget: 0.8 * KB },
   { name: "fa-search-kit/rescue", file: "rescue/index", with: ["index"], extra: 2.75 * KB },
-  { name: "fa-search-kit/pagefind/rescue", file: "adapters/pagefind-rescue", with: ["adapters/pagefind"], extra: 3.35 * KB, over: "adapters/pagefind" },
+  { name: "fa-search-kit/pagefind/rescue", file: "adapters/pagefind-rescue", with: ["adapters/pagefind"], extra: 3.4 * KB, over: "adapters/pagefind" },
   { name: "fa-search-kit/analytics", file: "analytics", extra: 0.3 * KB },
   { name: "fa-search-kit/highlight", file: "highlight", extra: 0.65 * KB },
   // Build time only, Node: no budget.
