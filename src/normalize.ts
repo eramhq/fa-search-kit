@@ -37,8 +37,9 @@ const removed = (c: number) =>
 const presentation = (c: number) => (c >= 0xfb50 && c <= 0xfdff) || (c >= 0xfe70 && c <= 0xfefe);
 /** ZWSP and ¬, typed in place of a ZWNJ on some keyboards; become one only between letters. */
 const soft = (c: number) => c === 0x200b || c === 0x00ac;
+export const FA = "\\u0620-\\u064A\\u066E-\\u06D3\\u06D5\\u06FA-\\u06FF";
+export const ARABIC = new RegExp(`[${FA}]`);
 const LETTER = /\p{L}/u;
-const arabicLetter = (c: number) => (c >= 0x0620 && c <= 0x064a) || (c >= 0x066e && c <= 0x06d3) || c === 0x06d5 || (c >= 0x06fa && c <= 0x06ff);
 
 function foldChar(ch: string, o: NormalizeOptions): string {
   const code = ch.charCodeAt(0);
@@ -77,7 +78,7 @@ export function normalizeText(input: string, options: NormalizeOptions = {}, wit
   const map: number[] = [];
   const emit = (c: string, from: number, to: number) => {
     text += c;
-    if (withMap) map.push(spans[2 * from]!, spans[2 * to + 1]!);
+    if (withMap) for (let u = c.length; u--; ) map.push(spans[2 * from]!, spans[2 * to + 1]!);
   };
   for (let k = 0; k < chars.length; k++) {
     const c = chars[k]!;
@@ -91,7 +92,7 @@ export function normalizeText(input: string, options: NormalizeOptions = {}, wit
       k = j;
       continue;
     }
-    if (arabicLetter(code) && chars[k + 1] === c) {
+    if (chars[k + 1] === c && ARABIC.test(c)) {
       let j = k;
       while (j + 1 < chars.length && chars[j + 1] === c) j++;
       if (j - k >= 2) { emit(c, k, j); k = j; continue; }

@@ -82,7 +82,7 @@ new PagefindUI({
 });
 ```
 
-`processTerm` remembers the query for `processResult`. Use one adapter instance per independently searching UI. The [text analysis guide](../text-analysis.md) describes excerpt behavior and the current supplementary-Unicode offset defect.
+`processTerm` remembers the query for `processResult`. Use one adapter instance per independently searching UI. See [the text analysis guide](../text-analysis.md) for excerpt behavior and plain-text highlighting.
 
 ## Optional vocabulary and rescue
 

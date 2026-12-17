@@ -4,7 +4,7 @@
  * («می روم» → «می‌روم», «کتاب ها» → «کتاب‌ها»), so every spelling of a word is
  * one token.
  */
-import { ZWNJ, type Normalized } from "./normalize.ts";
+import { ARABIC, FA, ZWNJ, type Normalized } from "./normalize.ts";
 
 export interface Token {
   /** Normalized text. */
@@ -14,8 +14,8 @@ export interface Token {
   end: number;
 }
 
-const WORD = /[\p{L}\p{N}\p{M}\u200C]+/gu;
-const ARABIC = /[\u0620-\u064A\u066E-\u06D3\u06D5\u06FA-\u06FF]/;
+/** Split 3+ Persian letters from glued digits/Latin («آیفون16» → «آیفون», «16»), while keeping 1–2 letter codes («س23», «پی001», «a55») whole. */
+const WORD = new RegExp(`[${FA}]{2}[${FA}\\p{M}\\u200C]+|(?:(?![${FA}]{2}[${FA}\\u200C])[\\p{L}\\p{N}\\p{M}\\u200C])+`, "gu");
 /** Only spaces between the two words: never across punctuation or a line break. */
 const GAP = /^[^\S\n\r\u2028\u2029]+$/;
 const PREFIXES = new Set(["می", "نمی"]);

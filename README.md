@@ -33,7 +33,7 @@ npm pack
 In your application, install the generated tarball using its actual absolute path:
 
 ```sh
-npm install /absolute/path/to/fa-search-kit/fa-search-kit-0.1.0.tgz
+npm install /absolute/path/to/fa-search-kit/fa-search-kit-0.2.0.tgz
 ```
 
 See the [installation guide](docs/en/installation.md) for source cloning, ESM setup,
@@ -47,11 +47,11 @@ adapters take the engine you already use and never import one themselves.
 | profile | what it does | gzip |
 |---|---|---:|
 | `light` | normalize (Arabic ي/ك/ة, hamza forms, digits, diacritics, stretched letters, ZWNJ cleanup) + tokenize (rejoin «می روم», «کتاب ها») | in the core |
-| `standard` (default) | + Snowball's Persian stemmer (3.1.1) with the fixes it needs: joined «میروم», closed suffixes after a half-space, compound parts, both half-space spellings, آ typed as ا | core: **4.95 KB** |
-| `full` | + `fa-search-kit/lexicon`: present → past verb stems («می‌روم», «رفتند» → «رفت»), possessive clitics, broken plurals (کتب → کتاب), a keep list against over-stemming, and a list of ~580 inflected forms the rules miss («نویسندگان» → «نویسنده», «بازیگران», «سخت‌تر») | + 10.87 KB |
+| `standard` (default) | + Snowball's Persian stemmer (3.1.1) with the fixes it needs: joined «میروم», closed suffixes after a half-space, compound parts, both half-space spellings, آ typed as ا, glued Persian + digits/Latin («آیفون16» ↔ «آیفون ۱۶») | core: **4.98 KB** |
+| `full` | + `fa-search-kit/lexicon`: present → past verb stems («می‌روم», «رفتند» → «رفت»), possessive clitics, broken plurals (کتب → کتاب), Academy dual-hamza spellings (مسئله ↔ مسأله, هیئت ↔ هیأت, مسئول ↔ مسؤول), a keep list against over-stemming, ~580 inflected forms («نویسندگان» → «نویسنده»), and `extendLexicon` for custom brands/synonyms | + 11.34 KB |
 
 The browser adapters add roughly 0.1–0.6 KB to the core in the measurement below.
-Sizes here were checked on 2026-10-08 with [scripts/size.ts](scripts/size.ts): built
+Sizes here were checked on 2026-12-17 with [scripts/size.ts](scripts/size.ts): built
 package entries, esbuild minified ESM targeting ES2022, UTF-8 literals, gzip level 9,
 and 1 KB = 1024 bytes. These exclude engines and site vocabulary; actual application
 bundles and network transfer sizes depend on bundling and delivery. The script also
@@ -196,11 +196,12 @@ a site that does not use it ships exactly what it did before.
 
 | entry | what | gzip |
 |---|---|---:|
-| `fa-search-kit/rescue` | `createRescue`, `rescueSearch` for any engine | core + 2.61 KB |
-| `fa-search-kit/pagefind/rescue` | Pagefind UI wiring | `/pagefind` + 3.24 KB (with rescue) |
+| `fa-search-kit/rescue` | `createRescue`, `rescueSearch` for any engine | core + 2.68 KB |
+| `fa-search-kit/pagefind/rescue` | Pagefind UI wiring | `/pagefind` + 3.33 KB (with rescue) |
 | `fa-search-kit/keyboard` | `keyboardCandidates(text)` on its own | 0.79 KB |
 | `fa-search-kit/rescue/build` | the site's word list, written in pieces (build time) | – |
 | `fa-search-kit/analytics` | `canonicalKey(query)` for search logs | core + 0.07 KB |
+| `fa-search-kit/highlight` | `highlightRanges`, `highlightParts`, `excerpt` for any engine | core + 0.59 KB |
 
 ### With an in-browser engine (Orama, MiniSearch, FlexSearch, Lunr)
 

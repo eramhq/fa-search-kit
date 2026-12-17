@@ -108,4 +108,4 @@ The first search is synchronous and runs as typed. Rescue probes the same Pagefi
 
 Real words absent from the site, names, Latin model codes, and ambiguous keyboard input can be corrected incorrectly. The speller does not repair Finglish, synonyms, arbitrary first-letter changes across piece groups, or widely different spellings. Three-letter words allow only a small sound-alike edit cost; shorter words are not spelling candidates. There is no exposed multi-suggestion list.
 
-There is no remove/reset API for collected vocabulary, and known-word decisions are cached. Recreate rescue after changing the corpus, especially after a negative known-word probe: adding text does not invalidate that cache. See [known issues](recipes.md) and [API reference](api/rescue.md).
+There is no remove/reset API for collected vocabulary. `addText` clears cached known-word lookups so newly added content is recognized immediately; recreate rescue if you remove documents from your corpus. See [recipes](recipes.md) and [API reference](api/rescue.md).

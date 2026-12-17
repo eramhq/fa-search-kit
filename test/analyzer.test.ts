@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createAnalyzer, normalize, Stemmer, tokenize } from "../src/index.ts";
-import { createLexicon, lexicon } from "../src/lexicon/index.ts";
+import { createLexicon, extendLexicon, lexicon } from "../src/lexicon/index.ts";
+import { PLURALS, VERBS } from "../src/lexicon/data.ts";
 
 const Z = "‌";
 const light = createAnalyzer({ profile: "light" });
@@ -71,6 +72,25 @@ describe("tokens and offsets", () => {
     const toks = standard.tokens(text);
     expect(toks.map((t) => text.slice(t.start, t.end))).toEqual(["سلاممممم", "قبلاً"]);
   });
+
+  it("maps exact UTF-16 offsets after emojis and supplementary Unicode characters", () => {
+    const t1 = "😀 کتاب";
+    expect(standard.tokens(t1)).toEqual([{ text: "کتاب", start: 3, end: 7 }]);
+    expect(t1.slice(3, 7)).toBe("کتاب");
+    const t2 = "👨‍👩‍👧 كتاب‌هاي 𝐀𝐁 قديمي";
+    const toks = standard.tokens(t2);
+    expect(toks.map((t) => t2.slice(t.start, t.end))).toEqual(["كتاب‌هاي", "𝐀𝐁", "قديمي"]);
+  });
+
+  it("splits 3+ Persian letters from glued digits/Latin while keeping 1–2 letter model codes whole", () => {
+    expect(q(standard, "آیفون16")).toEqual(q(standard, "آیفون ۱۶"));
+    expect(q(standard, "۵۰۰گرمی")).toEqual(q(standard, "۵۰۰ گرمی"));
+    expect(q(standard, "سایز42")).toEqual(q(standard, "سایز 42"));
+    expect(q(standard, "گوشیa55")).toEqual(q(standard, "گوشی a55"));
+    expect(q(standard, "س۲۳")).toEqual(["س23"]);
+    expect(q(standard, "پی۰۰۱")).toEqual(["پی001"]);
+    expect(q(standard, "a55")).toEqual(["a55"]);
+  });
 });
 
 describe("rejoining spaced affixes", () => {
@@ -122,8 +142,44 @@ describe("variants analyze like their canonical form", () => {
     expect(q(noVerbs, "میکند")).toEqual(q(noVerbs, "می‌کند"));
   });
 
-  it("full: broken plurals", () => {
+  it("full: broken plurals and Academy dual-hamza spellings", () => {
     expect(q(full, "کتب")).toEqual(q(full, "کتاب"));
+    for (const [a, b] of [
+      ["مسئله", "مسأله"], ["مسائل", "مسئله"], ["هیئت", "هیأت"], ["مسئول", "مسؤول"],
+      ["مسئولان", "مسؤولان"], ["مسئولیت", "مسؤولیت"], ["جرئت", "جرأت"], ["رسائل", "رساله"],
+      ["ائمه", "امام"], ["علما", "عالم"],
+    ] as const) {
+      expect(q(full, a), `${a} vs ${b}`).toEqual(q(full, b));
+    }
+  });
+
+  it("full: lexicon invariants (clean verb stems and consistent plural targets)", () => {
+    for (const entry of VERBS.split(" ")) expect(entry, entry).toMatch(/^[^\s#]+[دت]#[^\s#]+$/);
+    for (const entry of PLURALS.split(" ")) {
+      const [p, s] = entry.split(">") as [string, string];
+      expect(q(full, p), `${p} > ${s}`).toEqual(q(full, s));
+    }
+    expect(q(full, "تولد")).not.toEqual(q(full, "تولید"));
+    expect(q(full, "امام")).not.toEqual(q(full, "اما"));
+    expect(q(full, "سالم")).not.toEqual(q(full, "سال"));
+    expect(q(full, "تورم")).not.toEqual(q(full, "تور"));
+    expect(q(full, "کاهش")).not.toEqual(q(full, "کاه"));
+  });
+
+  it("extendLexicon adds custom keep words, terms, and synonyms without mutating base", () => {
+    const custom = extendLexicon(lexicon, {
+      keep: ["اسنوا"],
+      terms: { لب‌تاب: "لپتاپ" },
+      synonyms: [["گوشی", "موبایل", "تلفن"]],
+    });
+    const a = createAnalyzer({ profile: "full", lexicon: custom });
+    expect(q(a, "موبایل")).toEqual(["گوشی"]);
+    expect(q(a, "موبایلها")).toEqual(["گوشی"]);
+    expect(q(a, "تلفن")).toEqual(["گوشی"]);
+    expect(q(a, "لب‌تاب")).toEqual(["لپتاپ"]);
+    expect(q(a, "اسنوا")).toEqual(["اسنوا"]);
+    // Base lexicon is untouched.
+    expect(q(full, "موبایل")).not.toEqual(["گوشی"]);
   });
 });
 
@@ -197,6 +253,12 @@ describe("the stemmer", () => {
     expect(q(standard, "میلادی")).toEqual(["میلادی"]);
     expect(q(standard, "میلیون")).toEqual(["میلیون"]);
     expect(q(standard, "میلی")).toEqual(["میلی"]); // a prefix entry covers the word itself
+  });
+
+  it("strips joined می by lexicon when requested, even with verbLemmas disabled", () => {
+    const lexMi = new Stemmer({ lexicon, joinedMi: "lexicon", verbLemmas: false });
+    expect(lexMi.stem("میکنند")).toBe(lexMi.stem(`می${Z}کنند`));
+    expect(lexMi.stem("میلادی")).toBe("میلادی");
   });
 
   it("full needs a lexicon", () => {

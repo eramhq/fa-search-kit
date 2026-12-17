@@ -11,7 +11,7 @@
  */
 import PersianStemmer from "../vendor/snowball/persian-stemmer.js";
 import { MI_EXCEPTIONS, PROTECTED } from "./words.ts";
-import { ZWNJ } from "./normalize.ts";
+import { ARABIC, ZWNJ } from "./normalize.ts";
 
 /** The optional lexicon layer (`fa-search-kit/lexicon`); kept out of the core bundle. */
 export interface Lexicon {
@@ -66,7 +66,6 @@ export interface CliticOptions {
 /** Endings that follow a ZWNJ only as suffixes: ezafe/indefinite ی, copula and person endings, possessives, plural. */
 const CLOSED = new Set(["ی", "ای", "ام", "ات", "اش", "ایم", "اید", "اند", "ها", "های", "هایی", "هایم", "هایت", "هایش"]);
 const PLURAL_CLITICS = new Set(["مان", "تان", "شان", "هایمان", "هایتان", "هایشان"]);
-const ARABIC = /[\u0620-\u064A\u066E-\u06D3\u06D5\u06FA-\u06FF]/;
 /** Verb forms end in a person ending, or in the past stem's ت/د. */
 const VERB_END = /(?:[مید]|ند|ت)$/;
 /** Snowball's derivational suffixes (its inflectional ones are ها ات ان گان یان ین تر ترین اش ام های). */
@@ -132,7 +131,9 @@ export class Stemmer {
 
     if (!x.includes(ZWNJ)) {
       const m = /^(ن?می)(.{2,})$/.exec(x);
-      if (m && this.o.joinedMi === "rule" && VERB_END.test(m[2]!) && !isMiException(x)) x = m[1] + ZWNJ + m[2];
+      if (m && (this.o.joinedMi === "rule" ? VERB_END.test(m[2]!) && !isMiException(x) : this.o.joinedMi === "lexicon" && !!lex?.verb(x, false))) {
+        x = m[1] + ZWNJ + m[2];
+      }
     }
     if (this.o.negation === "merge" && x.startsWith("نمی" + ZWNJ)) x = x.slice(1);
     const s = this.snowball.stemWord(x);

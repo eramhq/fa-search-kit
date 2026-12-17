@@ -43,4 +43,4 @@ Direct `createAnalyzer()` defaults to lemma behavior when full is selected. Adap
 
 Analyzer stem defaults are `closedSplit: true`, `joinedMi: "rule"`, `negation: "keep"`, and `derivational: "keep"`. Standard trusts clitics after ZWNJ or plural suffixes; full also sets `joinedMin: 3` and `singleMin: 3`. A supplied `clitics` object replaces this object rather than merging its fields.
 
-Use [the core reference](api/core.md) for lower-level options and the current `joinedMi: "lexicon"` caveat. Rebuild your index when any term-producing setting or lexicon changes.
+Use [the core reference](api/core.md) for lower-level options. Rebuild your index when any term-producing setting or lexicon changes.

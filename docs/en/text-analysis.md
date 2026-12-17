@@ -29,13 +29,13 @@ Standalone `normalize()` keeps ئ unless `hamzaYeh: true` is supplied. `createAn
 
 ## Tokens and joining
 
-Tokens contain Unicode letters, numbers, combining marks, and internal ZWNJ. Punctuation separates tokens. With `rejoin: true`, known spaced prefixes and suffixes are joined: «می روم» and «کتاب ها». Some endings join only after a vowel letter, so «نامه ای» joins while «ای خدا» remains separate. Joining does not cross punctuation or line breaks and does not repair arbitrary word segmentation.
+Tokens contain Unicode letters, numbers, combining marks, and internal ZWNJ. Punctuation separates tokens, and runs of three or more Persian letters split cleanly from glued digits or Latin text («آیفون16» → «آیفون» + «16», «۵۰۰گرمی» → «500» + «گرمی») while short 1–2 letter model codes stay whole («س۲۳», «a55»). With `rejoin: true`, known spaced prefixes and suffixes are joined: «می روم» and «کتاب ها». Some endings join only after a vowel letter, so «نامه ای» joins while «ای خدا» remains separate. Joining does not cross punctuation or line breaks and does not repair arbitrary word segmentation.
 
 `tokens()` returns normalized, unstemmed text. `analyze()` applies the chosen profile and removes ZWNJ from its final terms. It may emit repeated terms and index-only alternatives; see [indexing](indexing.md).
 
 ## Highlight original text
 
-`Token.start` and `Token.end` are intended as UTF-16 offsets into the input, with an exclusive end. Slice the original text, not normalized text. Joined tokens include the original spaces in their span. Presentation-form expansion can give several tokens the same source span; merge overlapping ranges in a custom renderer.
+`Token.start` and `Token.end` are UTF-16 offsets into the original input (including text with emoji or supplementary Unicode characters), with an exclusive end. Slice the original text, not normalized text. Joined tokens include the original spaces in their span. Presentation-form expansion can give several tokens the same source span; use `fa-search-kit/highlight` (`highlightRanges`, `highlightParts`, `excerpt`) to merge spans and render safely without raw HTML, or merge overlapping ranges in a custom renderer.
 
 The Pagefind helper creates an escaped HTML excerpt with mark elements:
 
@@ -44,8 +44,4 @@ import { faPagefind } from "fa-search-kit/pagefind";
 console.log(JSON.stringify(faPagefind().excerpt("كتاب‌هاي قديمي", "کتاب"))); // => "<mark>كتاب‌هاي</mark> قديمي"
 ```
 
-Only insert this helper's output through an appropriate trusted rendering path; render user query notices with text nodes. The helper uses prefix matches against token surface forms and index terms, so it is not an exact reproduction of every engine's ranking or match semantics.
-
-### Known offset defect
-
-Current offset mapping counts supplementary Unicode characters, such as emoji, differently from JavaScript regex offsets. For `"😀 کتاب"`, `tokens()` currently reports the Persian token's `start` as `4` and `end` as `undefined`, instead of `3` and `7`. Token text and analyzed terms still work in this reproduction, but original-text highlighting is unreliable. See the [reproduction and fallback](recipes.md). Do not promise general Unicode-safe highlighting until this is fixed.
+Only insert this helper's output through an appropriate trusted rendering path; render user query notices with text nodes. The helper uses prefix matches against token surface forms and index terms, so it is not an exact reproduction of every engine's ranking or match semantics. See [recipes](recipes.md) for engine-agnostic plain-text highlighting.

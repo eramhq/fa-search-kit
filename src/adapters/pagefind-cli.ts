@@ -33,6 +33,7 @@ if (values.help || !site) {
 }
 const profile = values.profile as Profile;
 if (!["light", "standard", "full"].includes(profile)) throw new Error(`unknown profile ${profile}`);
+if (values.verbs && !["lemma", "stem"].includes(values.verbs)) throw new Error(`unknown verbs ${values.verbs}`);
 const lexicon = profile === "full" ? (await import("../lexicon/index.ts")).lexicon : undefined;
 const words = values.words || values["words-dir"] ? createWordList() : undefined;
 const fa = faPagefindIndex({ profile, lexicon, words, ...(values.verbs ? { verbs: values.verbs as "lemma" | "stem" } : {}) });

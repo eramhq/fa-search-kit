@@ -37,10 +37,12 @@ export function pluralizable(w: string): boolean {
 
 // --- verbs --------------------------------------------------------------------------
 
-/** Hazm's past#present pairs, as listed. */
+/** Hazm's past#present pairs, cleaned: trimmed, single-word stems, real past stems ending in د/ت. */
+const BAD_VERBS = new Set(["تولید#تول", "آوردید#آورد"]);
 export const hazm = readFileSync(new URL("bench/data/raw/hazm-verbs.dat", root), "utf8").split("\n")
   .map((l) => l.trim()).filter((l) => l.includes("#") && !l.startsWith("#"))
-  .map((l) => l.split("#") as [string, string]);
+  .map((l) => l.split("#").map((s) => s.trim()) as [string, string])
+  .filter(([p, s]) => p && s && !/\s/.test(p) && !/\s/.test(s) && /[دت]$/.test(p) && !BAD_VERBS.has(`${p}#${s}`));
 // Most frequent past stem first, so a shared present stem maps to it.
 const byPresentFreq = hazm.slice().sort((a, b) => count(b[0]) - count(a[0]));
 const pastOfPresent = new Map<string, string>();

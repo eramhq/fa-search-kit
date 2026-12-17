@@ -200,6 +200,27 @@ describe("createRescue", () => {
     expect(none).toEqual({ results: [], query: "سابون" });
   });
 
+  it("invalidates cached negative lookups when addText adds new content", async () => {
+    const r = createRescue({ analyzer });
+    r.addText("صابون طبیعی");
+    expect(await r.check("دیجی", 0)).toBeUndefined();
+    r.addText("دیجی کالا");
+    expect((await r.check("nd[d", 0))?.to).toBe("دیجی");
+  });
+
+  it("joins adjacent tokens into a known compound when nothing is found, without blocking speller fixes", async () => {
+    const r = createRescue({ analyzer });
+    for (const t of ["لپتاپ گیمینگ", "دفتر مشق هریپاتر"]) r.addText(t);
+    expect((await r.check("لپ تاپ گیمینگ", 0))?.to).toBe("لپتاپ گیمینگ");
+    expect(await r.check("لپ تاپ گیمینگ", 2)).toBeUndefined(); // found results: leave alone
+    // Unknown typo gets fixed by the speller first instead of joining adjacent known words.
+    expect((await r.check("دفرت مشق هری پاتر", 0))?.to).toBe("دفتر مشق هری پاتر");
+  });
+
+  it("splices rescue edits at the exact offset even after emojis", async () => {
+    expect(await to("😀 سابون")).toBe("😀 صابون");
+  });
+
   it("a keyboard fix replaces the search; a misspelling is a suggestion unless nothing was found", async () => {
     const search = (q: string) => (q.includes("کالا") ? ["k"] : q.includes("گیاهی") ? ["g"] : q.includes("دیجی") ? ["d"] : []);
     // Keyboard: replaced, even though «کالا» alone would find something.

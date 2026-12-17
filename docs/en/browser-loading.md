@@ -34,7 +34,7 @@ Do not query a full-profile index with standard while waiting for the lexicon. W
 
 Bare imports require a bundler or a correctly configured import map. The package is ESM with `sideEffects: false`; it provides no global script build. Dynamic import requests create split points only when your build tool supports code splitting. Inspect the produced assets rather than assuming a particular bundle size.
 
-Use `fa-search-kit/keyboard` for keyboard candidates alone. Import `fa-search-kit/analytics` only if you need canonical keys. Never import `/pagefind/build` or `/rescue/build` in browser code; the latter uses Node filesystem, crypto, and gzip APIs.
+Use `fa-search-kit/keyboard` for keyboard candidates alone. Import `fa-search-kit/analytics` only if you need canonical keys, and `fa-search-kit/highlight` only if you need engine-agnostic match ranges or plain-text excerpts. Never import `/pagefind/build` or `/rescue/build` in browser code; the latter uses Node filesystem, crypto, and gzip APIs.
 
 `fetchWords` uses browser networking and decompression APIs listed in [installation](installation.md). Manifest and piece promises are cached; failed downloads can be retried on a later request. Its `bytes` counter counts response-body bytes read, which may already have been decompressed by the server/browser; it is not a precise total network-transfer meter.
 

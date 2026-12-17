@@ -11,7 +11,7 @@ Use the library as Persian text-processing tooling with finite rules and data. E
 
 The project code is MIT. The package includes the generated Snowball Persian stemmer from v3.1.1 under BSD-3-Clause, with its license notice. Hazm verb pairs derive from `verbs.dat` revision `a399c829` under MIT. The project adds hand-written broken plurals, protected/keep words, joined-می exceptions, keyboard facts, and lemma edits.
 
-The source inventory records 354 verb pairs, 107 broken-plural pairs, 1,047 keep words, 579 lemma-list words represented with 30 edits, 23 protected words, and 46 joined-می exceptions. These are inventory counts, not coverage or accuracy measurements.
+The source inventory records 348 verb pairs, 118 broken-plural and dual-hamza pairs, 1,060 keep words, 579 lemma-list words represented with 30 edits, 23 protected words, and 46 joined-می exceptions. These are inventory counts, not coverage or accuracy measurements.
 
 Keep/protected/exception lists were selected by rules over single-word counts, partly from CC BY-SA Wikipedia text and partly from news/product datasets whose cards state MIT. The inventory records the owner's 2026-09-27 decision to ship those ordinary-word lists under MIT because no source passages are copied. This is a recorded provenance decision, not a blanket conclusion about all derived datasets. A stricter release review can rebuild them from an appropriately licensed corpus and rerun evaluation.
 

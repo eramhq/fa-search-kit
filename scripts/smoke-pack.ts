@@ -85,7 +85,7 @@ import FlexSearch from "flexsearch";
 import lunr from "lunr";
 import MiniSearch from "minisearch";
 import { createAnalyzer } from "fa-search-kit";
-import { lexicon } from "fa-search-kit/lexicon";
+import { lexicon, extendLexicon } from "fa-search-kit/lexicon";
 import { faTokenizer } from "fa-search-kit/orama";
 import { faMiniSearch } from "fa-search-kit/minisearch";
 import { faDocument, faEncode } from "fa-search-kit/flexsearch";
@@ -97,12 +97,18 @@ import { createWordList } from "fa-search-kit/rescue/build";
 import { keyboardCandidates } from "fa-search-kit/keyboard";
 import { rescuePagefindUI } from "fa-search-kit/pagefind/rescue";
 import { canonicalKey } from "fa-search-kit/analytics";
+import { highlightRanges, highlightParts, excerpt } from "fa-search-kit/highlight";
 
 const docs = [{ id: "a", title: "كتابهاي قديمي" }, { id: "b", title: "ماشین قرمز" }];
 const q = "کتاب";
 assert.deepEqual(createAnalyzer({ profile: "full", lexicon }).analyze("می‌روم", { mode: "query" }), ["رفت"]);
 // The lexicon's lemma list: «نویسندگان» finds «نویسنده».
 assert.deepEqual(createAnalyzer({ profile: "full", lexicon }).analyze("نویسندگان", { mode: "query" }), createAnalyzer({ profile: "full", lexicon }).analyze("نویسنده", { mode: "query" }));
+const customLex = extendLexicon(lexicon, { synonyms: [["گوشی", "موبایل"]] });
+assert.deepEqual(createAnalyzer({ profile: "full", lexicon: customLex }).analyze("موبایل", { mode: "query" }), ["گوشی"]);
+assert.deepEqual(highlightRanges("😀 كتابهاي قديمي", "کتاب"), [[3, 10]]);
+assert.equal(highlightParts("كتابهاي", "کتاب")[0]?.match, true);
+assert.ok(excerpt("كتابهاي قديمي", "کتاب").some((p) => p.match));
 
 const db = create({ schema: { title: "string" }, components: { tokenizer: faTokenizer() } });
 await insertMultiple(db, docs);
@@ -153,7 +159,7 @@ console.log("ok rescue, keyboard, analytics (fixed «ماشین غرمز» → �
 
 const CONSUMER = `
 import { createAnalyzer, type Analyzer } from "fa-search-kit";
-import { lexicon } from "fa-search-kit/lexicon";
+import { lexicon, extendLexicon, type ExtendLexiconOptions } from "fa-search-kit/lexicon";
 import { faTokenizer, type OramaTokenizer } from "fa-search-kit/orama";
 import { faMiniSearch } from "fa-search-kit/minisearch";
 import { faDocument, faEncode } from "fa-search-kit/flexsearch";
@@ -165,12 +171,16 @@ import { createWordList } from "fa-search-kit/rescue/build";
 import { keyboardCandidates } from "fa-search-kit/keyboard";
 import { rescuePagefindUI, type PagefindNotice } from "fa-search-kit/pagefind/rescue";
 import { canonicalKey } from "fa-search-kit/analytics";
+import { highlightRanges, highlightParts, excerpt, type HighlightPart } from "fa-search-kit/highlight";
 import MiniSearch from "minisearch";
 import lunr from "lunr";
 import FlexSearch from "flexsearch";
 import { create } from "@orama/orama";
 
-const a: Analyzer = createAnalyzer({ profile: "full", lexicon });
+const extOpts: ExtendLexiconOptions = { keep: ["اسنوا"], synonyms: [["گوشی", "موبایل"]] };
+const a: Analyzer = createAnalyzer({ profile: "full", lexicon: extendLexicon(lexicon, extOpts) });
+const parts: HighlightPart[] = [...highlightParts("کتاب", "کتاب"), ...excerpt("کتاب", "کتاب")];
+const ranges: [number, number][] = highlightRanges("کتاب", "کتاب");
 const t: OramaTokenizer = faTokenizer({ analyzer: a });
 create({ schema: { title: "string" } as const, components: { tokenizer: t } });
 new MiniSearch({ fields: ["title"], ...faMiniSearch({ combineWith: "AND" }) });
@@ -187,7 +197,7 @@ const fix: Fix | undefined = undefined;
 const list = createWordList({ analyzer: a });
 const ui = rescuePagefindUI({ fa: faPagefind(), lexicon, bundlePath: "/pagefind/", onNotice: (n?: PagefindNotice) => n?.other() });
 const k: string = canonicalKey("کتاب", { analyzer: a }) + keyboardCandidates("nd[d").join();
-export { doc, hits, r, html, found, fix, list, ui, k };
+export { doc, hits, r, html, found, fix, list, ui, k, parts, ranges };
 `;
 
 await main();

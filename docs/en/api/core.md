@@ -20,7 +20,7 @@ console.log(JSON.stringify(new Stemmer({ closedSplit: true }).stem("نامه‌�
 
 `AnalyzerOptions` extends `NormalizeOptions` and `StemOptions`. Its additional fields are `profile`, `rejoin`, `zwnj: "keep" | "both"`, `spellings`, `alefMadda`, and `verbs: "lemma" | "stem"`. Defaults and interactions are described in [profiles](../profiles.md). In an analyzer, `verbs` controls verb lemma lookup; the inherited low-level `verbLemmas` value is overwritten.
 
-`normalize(text: string, options?: NormalizeOptions): Normalized` returns `{ text: string, map: Uint32Array }`. `NormalizeOptions` has `hamzaYeh?: boolean`, false unless enabled. Each output character is intended to map to an original start/end pair at `map[2*k]` and `map[2*k+1]`. The [supplementary-character defect](../recipes.md) limits this mapping today.
+`normalize(text: string, options?: NormalizeOptions): Normalized` returns `{ text: string, map: Uint32Array }`. `NormalizeOptions` has `hamzaYeh?: boolean`, false unless enabled. Each output UTF-16 code unit maps to its original start/end pair at `map[2*k]` and `map[2*k+1]`, including supplementary Unicode characters such as emoji.
 
 `tokenize(normalized: Normalized, rejoin = true): Token[]` accepts the result of normalization. `Token` has `{ text: string, start: number, end: number }`. If supplied a manually built object with an empty map, offsets refer to normalized text instead. Prefer `analyzer.tokens(original)` for display work.
 
@@ -28,7 +28,7 @@ console.log(JSON.stringify(new Stemmer({ closedSplit: true }).stem("نامه‌�
 
 ### StemOptions and CliticOptions
 
-- `joinedMi?: "zwnj" | "rule" | "lexicon"`: the wrapper implements the joined-prefix insertion only for `rule`. The `lexicon` value currently adds no dedicated guarded-stemming branch; normal lexicon verb lookup is independent of it. Do not rely on the stronger promise in the source comment.
+- `joinedMi?: "zwnj" | "rule" | "lexicon"`: `"zwnj"` leaves joined می to Snowball; `"rule"` inserts ZWNJ when the remainder ends like a verb and is not an exception; `"lexicon"` inserts ZWNJ only when the lexicon recognizes the word as a verb form.
 - `negation?: "keep" | "merge"`: controls lexicon negative forms and the explicit نمی rule; it is not universal polarity detection.
 - `closedSplit?: boolean`: stems the host before recognized closed suffixes after ZWNJ.
 - `derivational?: "strip" | "keep"`: keeps selected derivational endings removed by Snowball when set to keep.
@@ -43,7 +43,19 @@ The root exports the types `Analyzer`, `AnalyzerOptions`, `Mode`, `Profile`, `No
 
 `createLexicon(verbs: string, keep: string, plurals: string, lemmas = ""): Lexicon` builds the same shape. Inputs are space-separated `past#present` pairs, keep words, and `plural>singular` pairs. The optional lemma string is the compact generated edit format: a semicolon-separated header of `verb/prefix/cut/append` labels followed by newline-separated `labelIndex:word,word` entries. It is not a general dictionary-file parser and does not validate malformed data.
 
-Use normalized, ZWNJ-free keys for custom data and test collisions. The bundled terms map overrides `get` to consult lemma edits; `has`, iteration, and `size` do not enumerate that secondary list. Avoid mutating the shared singleton after analyzers have cached results; construct a new lexicon/analyzer instead.
+Use normalized, ZWNJ-free keys for custom data and test collisions. The bundled terms map overrides `get` to consult lemma edits; `has`, iteration, and `size` do not enumerate that secondary list. Avoid mutating the shared singleton after analyzers have cached results; use `extendLexicon(base, extra)` or construct a new lexicon/analyzer instead.
+
+`extendLexicon(base: Lexicon, extra: ExtendLexiconOptions): Lexicon` layers custom `keep?: Iterable<string>` words, explicit `terms?: Record<string, string> | Iterable<[string, string]>` overrides, or `synonyms?: Iterable<Iterable<string>>` groups on top of `base` without mutating it. All keys and values are normalized automatically.
+
+## fa-search-kit/highlight
+
+Opt-in plain-text highlighting and centered excerpts over original strings (never raw HTML):
+
+- `highlightRanges(text: string, query: string, options?: HighlightOptions): [number, number][]`: sorted, merged UTF-16 offset ranges into `text`.
+- `highlightParts(text: string, query: string, options?: HighlightOptions): HighlightPart[]`: splits `text` into `{ text: string, match: boolean }` parts.
+- `excerpt(text: string, query: string, options?: ExcerptOptions): HighlightPart[]`: returns a centered window of about `words` tokens (default `30`) around the densest cluster of matches.
+
+`HighlightOptions` accepts `analyzer?: Analyzer` (default standard) and `prefix?: boolean` (default `false`); `ExcerptOptions` adds `words?: number`. Exported types: `HighlightOptions`, `HighlightPart`, `ExcerptOptions`.
 
 ## fa-search-kit/analytics
 

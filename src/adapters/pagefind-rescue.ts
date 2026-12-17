@@ -94,9 +94,10 @@ export function rescuePagefindUI(options: PagefindRescueOptions): PagefindRescue
   const bundle = folder(options.bundlePath);
   let pagefind: Promise<PagefindSearch> | undefined;
   const module = () => (pagefind ??= import(/* @vite-ignore */ `${bundle}pagefind.js`));
-  const count = async (q: string) => (await (await module()).search(fa.processQuery(q))).results.length;
+  const run = async (q: string) => (await module()).search(q);
+  const count = async (q: string) => (await run(fa.processQuery(q))).results.length;
   const words = fetchWords(options.wordsPath ?? new URL("../fa-words/", bundle));
-  const known = pagefindKnows({ search: async (q) => (await module()).search(q) }, fa);
+  const known = pagefindKnows({ search: run }, fa);
   const rescue = createRescue({ analyzer: adapterAnalyzer(options, "lemma"), words, isKnown: known });
   const fixes = new Map<string, Fix>(), typed = new Set<string>();
   let ui: { triggerSearch(term: string): void } | undefined;

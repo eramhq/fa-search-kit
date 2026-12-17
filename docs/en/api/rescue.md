@@ -13,8 +13,8 @@ See [query rescue](../query-rescue.md) for a complete search and notice flow. Th
 
 `Rescue` methods:
 
-- `addText(text: string): void`: append terms and, if no external word source exists, vocabulary. There is no removal or cache invalidation.
-- `check(query: string, found: number): Promise<Fix | undefined>`: propose one query rewrite using the typed result count. Does not search the final candidate.
+- `addText(text: string): void`: append terms and, if no external word source exists, vocabulary, invalidating cached known-word lookups so newly added words are seen immediately. There is no removal or reset method.
+- `check(query: string, found: number): Promise<Fix | undefined>`: propose one query rewrite (keyboard layout, weighted Persian spelling, adjacent-token compound join when nothing was found, or frequent-neighbour suspects) using the typed result count. Does not search the final candidate.
 - `rescueSearch<R>(search: (query: string) => R[] | Promise<R[]>, query: string): Promise<RescueResult<R>>`: search typed text, check it, and search a candidate to validate the fix. Search exceptions propagate.
 
 `RescueResult<R>` contains `results: R[]`, `query: string` (the actual query for those results), and optional `fix: Fix`. `Fix` contains `from`, `to`, `pieces: string[]` (word-piece keys used), and `auto: boolean`. False means a suggestion with typed results; true means results for the correction. A successful keyboard-only path can use no spelling pieces.

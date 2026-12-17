@@ -108,3 +108,46 @@ export function createLexicon(verbs: string, keep: string, plurals: string, lemm
 }
 
 export const lexicon: Lexicon = createLexicon(VERBS, KEEP, PLURALS, LEMMAS);
+
+export interface ExtendLexiconOptions {
+  /** Extra words to protect from stemming (e.g. brand names or domain terms). */
+  keep?: Iterable<string>;
+  /** Extra explicit word → canonical term mappings (normalized automatically). */
+  terms?: Record<string, string> | Iterable<[string, string]>;
+  /**
+   * Synonym groups: every word in a group maps to the first word's canonical term
+   * (e.g. `[["گوشی", "موبایل", "تلفن"]]`). Normalized automatically; never mutates `base`.
+   */
+  synonyms?: Iterable<Iterable<string>>;
+}
+
+const FOLD: Record<string, string> = { ي: "ی", ى: "ی", ك: "ک", ک: "ک", ة: "ه", ۀ: "ه", ہ: "ه", أ: "ا", إ: "ا", ٱ: "ا", ؤ: "و", ئ: "ی" };
+const normKey = (w: string) => w.replace(/[\u064b-\u065f\u0670\u0640\u200c\u200d]/g, "").replace(/[يىكکةۀہأإٱؤئ]/g, (c) => FOLD[c]!).trim();
+
+/**
+ * Create a new `Lexicon` layered on top of `base` without mutating it, adding custom
+ * protected words (`keep`), explicit term overrides (`terms`), or `synonyms`.
+ */
+export function extendLexicon(base: Lexicon, extra: ExtendLexiconOptions): Lexicon {
+  const overrides = new Map<string, string>();
+  for (const w of extra.keep ?? []) {
+    const k = normKey(w);
+    if (k) overrides.set(k, k);
+  }
+  const pairs = extra.terms ? (Symbol.iterator in extra.terms ? extra.terms : Object.entries(extra.terms)) : [];
+  for (const [from, to] of pairs) {
+    const k = normKey(from), v = normKey(to);
+    if (k && v) overrides.set(k, v);
+  }
+  for (const group of extra.synonyms ?? []) {
+    const keys = [...group].map(normKey).filter(Boolean);
+    const target = keys[0];
+    if (!target) continue;
+    for (const k of keys) overrides.set(k, target);
+  }
+  const terms = new (class extends Map<string, string> {
+    override get(w: string) { return overrides.get(w) ?? base.terms.get(w); }
+    override has(w: string) { return overrides.has(w) || base.terms.has(w); }
+  })();
+  return { terms, verb: base.verb };
+}

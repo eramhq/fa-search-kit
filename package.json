@@ -1,6 +1,6 @@
 {
   "name": "fa-search-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Persian search that works in JS, the browser and static sites.",
   "license": "MIT",
   "repository": {
@@ -66,6 +66,10 @@
       "types": "./dist/src/analytics.d.ts",
       "default": "./dist/src/analytics.js"
     },
+    "./highlight": {
+      "types": "./dist/src/highlight.d.ts",
+      "default": "./dist/src/highlight.js"
+    },
     "./package.json": "./package.json"
   },
   "bin": {
@@ -102,6 +106,7 @@
     "bench": "node bench/run.ts",
     "bench:report": "node bench/report.ts --name baseline",
     "size": "node scripts/size.ts",
+    "docs:check": "node scripts/check-docs.mjs",
     "smoke:pack": "node scripts/smoke-pack.ts",
     "demo": "node demo/build.ts",
     "demo:check": "node demo/check.ts",

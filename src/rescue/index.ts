@@ -152,6 +152,13 @@ export function createRescue(options: RescueOptions): Rescue {
       const fix = key && (await near(key));
       if (fix && (await knows(fix[0]))) edits.push({ start: t.start, end: t.end, text: fix[0] });
     }
+    // Nothing found and no fix yet: try joining adjacent tokens («لپ تاپ» → «لپتاپ», «i phone» → «iphone»).
+    if (!found && !edits.length) {
+      for (let i = 0; i + 1 < tokens.length; i++) {
+        const a = tokens[i]!, b = tokens[i + 1]!, j = a.text + b.text;
+        if (!query.slice(a.end, b.start).trim() && (await knows(j))) { edits.push({ start: a.start, end: b.end, text: j }); i++; }
+      }
+    }
     // Nothing found and every word known (R9): a rare word may be a typo the site also has;
     // the one whose close word is most common (10× at least) is fixed.
     if (!found && !edits.length) {
@@ -171,6 +178,7 @@ export function createRescue(options: RescueOptions): Rescue {
 
   return {
     addText(text) {
+      known.clear();
       for (const t of analyzer.analyze(text, { mode: "index" })) terms.add(t);
       if (!options.words) for (const t of analyzer.tokens(text)) list.add(t.text);
     },

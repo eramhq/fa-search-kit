@@ -39,8 +39,11 @@ const root = new URL("..", import.meta.url);
 /** Merges that are the point of stemming: superlative/comparative, ordinals, the ها plural. */
 const intended = (w: string, t: string) =>
   w.startsWith(t) && /^(?:ترین|تر|ها|های|هایی)$/.test(w.slice(t.length)) || (/(?:م|تر)$/.test(t) && w === t + "ین");
-/** Reviewed by hand (bench/results/lexicon-build.md): real words the plural test misses. */
-const EXTRA_KEEP = ["مانند", "مردم", "شیرین", "نشان", "بادام", "شاهین", "تخمین", "مجازات", "بنیان", "سوتین", "لاتین", "بنزین", "ماشین", "شدید"];
+/** Reviewed by hand (bench/results/lexicon-build.md): real words the plural test misses or that collide under clitic stripping. */
+const EXTRA_KEEP = [
+  "مانند", "مردم", "شیرین", "نشان", "بادام", "شاهین", "تخمین", "مجازات", "بنیان", "سوتین", "لاتین", "بنزین", "ماشین", "شدید",
+  "امام", "عالم", "اسلام", "سلام", "تمام", "سالم", "تورم", "کاهش", "آرام", "خویش", "ناامید",
+];
 /** Reviewed by hand: plurals and inflections the plural test lets through. */
 const DENY = new Set(["مردان", "داروهای", "اخبار", "نداشته", "درگذشته", "انتشارات", "دارای", "آید", "سازند"]);
 
@@ -52,7 +55,7 @@ const BROKEN_PLURALS: [string, string][] = [
   ["اعضای", "عضو"], ["اقوام", "قوم"], ["آثار", "اثر"], ["اموال", "مال"], ["اوقات", "وقت"], ["ادیان", "دین"],
   ["اشعار", "شعر"], ["اسرار", "سر"], ["اطفال", "طفل"], ["اعمال", "عمل"], ["اقسام", "قسم"], ["انواع", "نوع"],
   ["ارقام", "رقم"], ["اصول", "اصل"], ["عوامل", "عامل"], ["قوانین", "قانون"], ["مواد", "ماده"], ["موارد", "مورد"],
-  ["مسائلی", "مسئله"], ["مباحث", "مبحث"], ["مقالات", "مقاله"], ["مراحل", "مرحله"], ["مراسم", "مرسوم"], ["معابد", "معبد"],
+  ["مسائلی", "مسئله"], ["مباحث", "مبحث"], ["مقالات", "مقاله"], ["مراحل", "مرحله"], ["معابد", "معبد"],
   ["مساجد", "مسجد"], ["ملل", "ملت"], ["دول", "دولت"], ["علما", "عالم"], ["علمای", "عالم"], ["فقها", "فقیه"],
   ["شعرا", "شاعر"], ["شعرای", "شاعر"], ["وزرا", "وزیر"], ["وزرای", "وزیر"], ["امرا", "امیر"], ["حقوق", "حق"],
   ["اخبار", "خبر"], ["اساتید", "استاد"], ["اسناد", "سند"], ["ادوار", "دوره"], ["اطلاعات", "اطلاع"], ["احزاب", "حزب"],
@@ -67,9 +70,12 @@ const BROKEN_PLURALS: [string, string][] = [
   ["اساطیر", "اسطوره"], ["تصاویر", "تصویر"], ["مقادیر", "مقدار"], ["دفاتر", "دفتر"], ["مشاهیر", "مشهور"], ["قواعد", "قاعده"],
   // Found by the Phase 4b labellers (whole-word replacements the lemma list cannot hold).
   ["اجرام", "جرم"], ["اذهان", "ذهن"], ["ابیات", "بیت"], ["اوزان", "وزن"],
+  // Persian Academy dual-hamza spellings (دستور خط فارسی): both spellings are standard.
+  ["مسأله", "مسئله"], ["هیأت", "هیئت"], ["مسؤول", "مسئول"], ["مسؤولان", "مسئول"],
+  ["مسؤولین", "مسئول"], ["مسؤولیت", "مسئولیت"], ["جرئت", "جرأت"], ["رؤوف", "رئوف"], ["شؤون", "شأن"],
 ];
-const plurals = BROKEN_PLURALS.map(([p, s]) => [normalizeText(p).text, normalizeText(s).text] as const)
-  .filter(([p]) => count(p) >= 20);
+const plurals = BROKEN_PLURALS.map(([p, s]) => [normalizeText(p, { hamzaYeh: true }).text, normalizeText(s, { hamzaYeh: true }).text] as const)
+  .filter(([p]) => p !== "شیون" && count(p) >= 15);
 const PLURALS = plurals.map(([p, s]) => `${p}>${s}`).join(" ");
 
 // --- keep list (lexicon) ------------------------------------------------------------

@@ -16,7 +16,9 @@
  * 0.3 KB. The plan said 2.5 KB for rescue; the shipped features measure 2.57 KB and each
  * one earned its place on the benchmark (suspects 66 bytes, the Persian → Latin keyboard
  * direction 86: bench/results/experiments.md, Phase 3), so the budget moved by 0.1 KB,
- * and by 0.05 KB more for suggestions instead of replacing (owner decision, Phase 3b).
+ * and by 0.05 KB more for suggestions instead of replacing (owner decision, Phase 3b),
+ * and by 0.1 KB for adjacent-token compound join («لپ تاپ» → «لپتاپ») and `addText` cache invalidation.
+ * Highlighting (`fa-search-kit/highlight`, opt-in) is ≤ core + 0.65 KB.
  * Exits 1 when an entry is over.
  */
 import { build } from "esbuild";
@@ -40,9 +42,10 @@ const ENTRIES: { name: string; file: string; budget?: number; extra?: number; ov
   // Build time only (Node or a build script), never in a browser bundle.
   { name: "fa-search-kit/pagefind/build", file: "adapters/pagefind-build", extra: BUILD_EXTRA },
   { name: "fa-search-kit/keyboard", file: "rescue/keyboard", budget: 0.8 * KB },
-  { name: "fa-search-kit/rescue", file: "rescue/index", with: ["index"], extra: 2.65 * KB },
-  { name: "fa-search-kit/pagefind/rescue", file: "adapters/pagefind-rescue", with: ["adapters/pagefind"], extra: 3.25 * KB, over: "adapters/pagefind" },
+  { name: "fa-search-kit/rescue", file: "rescue/index", with: ["index"], extra: 2.75 * KB },
+  { name: "fa-search-kit/pagefind/rescue", file: "adapters/pagefind-rescue", with: ["adapters/pagefind"], extra: 3.35 * KB, over: "adapters/pagefind" },
   { name: "fa-search-kit/analytics", file: "analytics", extra: 0.3 * KB },
+  { name: "fa-search-kit/highlight", file: "highlight", extra: 0.65 * KB },
   // Build time only, Node: no budget.
   { name: "fa-search-kit/rescue/build", file: "rescue/build", node: true },
 ];
