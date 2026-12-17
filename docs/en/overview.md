@@ -7,7 +7,7 @@ description: "Understand what fa-search-kit contributes to a search system and w
 
 fa-search-kit prepares Persian text for keyword search. It normalizes spelling variants, tokenizes text, and optionally stems words or maps known forms through a lexicon. Adapters connect that analysis to Pagefind, Orama, MiniSearch, FlexSearch, and Lunr.
 
-After [installing from source](installation.md), analyze a query:
+After [installing](installation.md), analyze a query:
 
 ```js
 import { createAnalyzer } from "fa-search-kit";

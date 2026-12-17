@@ -5,7 +5,7 @@ description: "Prepare Persian pages before indexing and process queries and exce
 
 # Integrate Pagefind
 
-Pagefind needs both a build-time adapter and a browser adapter. Start from the [source installation](../installation.md), build your site's HTML into `dist`, and set the Persian pages' HTML language to `fa`.
+Pagefind needs both a build-time adapter and a browser adapter. Start from [installation](../installation.md), build your site's HTML into `dist`, and set the Persian pages' HTML language to `fa`.
 
 ## Annotate the built site
 

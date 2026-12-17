@@ -1,15 +1,22 @@
 ---
-title: "Install from source"
-description: "Build and install the current unpublished package with the engine dependencies you need."
+title: "Install fa-search-kit"
+description: "Install fa-search-kit from npm with the search engine dependencies you need."
 ---
 
-# Install from source
+# Install fa-search-kit
 
-The public npm registry returned `E404` for `npm view fa-search-kit version --json` on 2026-10-08. This checkout declares version `0.2.0`. Do not rely on `npm install fa-search-kit` being available; use a locally built tarball.
+Install `fa-search-kit` from npm (Node.js 22+ or any modern ESM browser bundler) alongside whichever search engine you use:
 
-## Build the package
+```sh
+npm install fa-search-kit
+npm install minisearch@7.2.0
+```
 
-Use Node.js 22 or newer and npm. The source tools execute TypeScript directly; validation for this documentation used Node.js 24.8.0. If an early Node 22 installation cannot run those tools, use a current Node 22 release or Node 24. The compiled package is ESM and includes TypeScript declarations.
+Set `"type": "module"` in your application's `package.json` or use `.mjs` files for Node examples. Do not import files from `src/` or `dist/` directly; use the public package exports.
+
+## Build from source
+
+Contributors or offline setups can build and pack a local tarball from the repository (Node.js 22+; documentation validated with Node.js 24.8.0):
 
 ```sh
 git clone https://github.com/eramhq/fa-search-kit.git
@@ -19,14 +26,7 @@ npm run build
 npm pack
 ```
 
-`npm run build` creates `dist/`. Run it before packing: there is no automatic prepack build. In your application directory, install the generated tarball and whichever engine you use:
-
-```sh
-npm install /absolute/path/to/fa-search-kit/fa-search-kit-0.2.0.tgz
-npm install minisearch@7.2.0
-```
-
-Replace the absolute path with your clone's path and use the filename printed by `npm pack`. Set `"type": "module"` in the application's package.json or use `.mjs` files for Node examples. Do not import files from `src/` or `dist/` directly; use the public package exports.
+`npm run build` creates `dist/`. Run it before packing: there is no automatic prepack build.
 
 ## Optional engine dependencies
 
@@ -45,7 +45,3 @@ Adapters accept hooks or the engine object; they do not install engines. Pagefin
 ## Browser requirements
 
 Bundle public imports as ESM with your application's bundler. The source targets ES2022 and uses Unicode property escapes, `Map`, and typed arrays. Remote rescue vocabulary loading also uses `fetch`, `Response`, `Blob`, streams, and `DecompressionStream("gzip")`. There is no declared legacy-browser support matrix. Keep Node-only `/pagefind/build` and `/rescue/build` out of browser bundles. See [browser loading](browser-loading.md).
-
-## Website review and releases
-
-The publishing contract supports reviewing an uncommitted working tree. Public imports require a published GitHub release, including a labeled prerelease. A normal website build uses its committed documentation snapshot and does not fetch local edits or branch HEAD. No npm publication is performed automatically by these instructions.

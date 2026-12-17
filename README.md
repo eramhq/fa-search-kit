@@ -10,8 +10,8 @@ index time and at query time, with drop-in adapters for **Pagefind**, **Orama**,
 **MiniSearch**, **FlexSearch** and **Lunr**. Every default was chosen by a public
 benchmark of real Persian pages and the ways people actually type ([bench/](bench/README.md)).
 
-> Status: not published to npm yet. Build it from this repo (`npm run build`) or
-> `npm pack` it. [Live demo](https://eramhq.github.io/fa-search-kit/).
+> Published on npm as [`fa-search-kit`](https://www.npmjs.com/package/fa-search-kit) ·
+> [Live demo](https://eramhq.github.io/fa-search-kit/) · [Documentation](docs/en/overview.md) · [مستندات فارسی](docs/fa/overview.md)
 
 ## Documentation
 
@@ -21,23 +21,11 @@ Start with [installation](docs/en/installation.md), [a working search](docs/en/g
 
 ## Install
 
-The public npm registry returned E404 for `fa-search-kit` on 2026-10-08. Build and
-pack this checkout first (Node.js 22+; documentation validated with Node.js 24.8.0):
-
 ```sh
-npm ci
-npm run build
-npm pack
+npm install fa-search-kit
 ```
 
-In your application, install the generated tarball using its actual absolute path:
-
-```sh
-npm install /absolute/path/to/fa-search-kit/fa-search-kit-0.2.0.tgz
-```
-
-See the [installation guide](docs/en/installation.md) for source cloning, ESM setup,
-and optional engine versions.
+Node.js 22+ or any modern browser bundler (ESM). Install your search engine separately (for example `npm install minisearch` or `npm install pagefind`). See the [installation guide](docs/en/installation.md) for ESM setup, optional engine versions, and building from source.
 
 Zero runtime dependencies. The search engines are optional peer dependencies: the
 adapters take the engine you already use and never import one themselves.

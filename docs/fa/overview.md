@@ -7,7 +7,7 @@ description: "با نقش fa-search-kit در جستجوی فارسی و مرز �
 
 fa-search-kit متن فارسی را برای جستجوی واژه‌ای آماده می‌کند: شکل‌های متفاوت نوشتن را یکسان می‌کند، متن را به توکن می‌شکند و در صورت نیاز، بن واژه یا صورت پایه آن را با کمک واژه‌نامه به دست می‌آورد. رابط‌های آماده آن به Pagefind، Orama، MiniSearch، FlexSearch و Lunr وصل می‌شوند.
 
-پس از [نصب از سورس](installation.md)، عبارت جستجو را پردازش کنید:
+پس از [نصب](installation.md)، عبارت جستجو را پردازش کنید:
 
 ```js
 import { createAnalyzer } from "fa-search-kit";

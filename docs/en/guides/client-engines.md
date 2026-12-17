@@ -5,7 +5,7 @@ description: "Connect MiniSearch, Orama, FlexSearch, and Lunr using their suppor
 
 # Integrate client-side search engines
 
-Each example is independent and uses the standard profile. Install the package from source and the matching engine version listed in [installation](../installation.md). Run the snippets as ESM in Node or bundle them for the browser. The adapters do not supply a UI or replace engine ranking.
+Each example is independent and uses the standard profile. Install `fa-search-kit` and the matching engine version listed in [installation](../installation.md). Run the snippets as ESM in Node or bundle them for the browser. The adapters do not supply a UI or replace engine ranking.
 
 ## MiniSearch
 
