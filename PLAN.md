@@ -226,29 +226,11 @@ https://eramhq.github.io/fa-search-kit/ (gh-pages branch).
 
 ### Phase 4: Upstream contributions (only with benchmark evidence attached)
 
-**Status (2026-09-28): started.** Pagefind: proposal for Persian support (Snowball stemmer,
-ZWNJ compound parts, ۀ fold) opened as https://github.com/Pagefind/pagefind/issues/1352,
-waiting for the maintainers' answer before the PR; a core bug found on the way (results for a
-query with an unknown word depend on earlier searches, reproduced on an English index) opened
-as https://github.com/Pagefind/pagefind/issues/1351. Orama: the Arabic splitter bug (also
-breaks Arabic آ/ء/vowelled text) with a tested one-line fix,
-https://github.com/oramasearch/orama/issues/1043. Snowball: derivational over-stemming with UD
-conflation numbers, plus the ـته/ـده, ۀ and joined-«می» questions,
-https://github.com/snowballstem/snowball/issues/304. lunr-languages: an open 2024 PR (#109)
-already adds `lunr.fa`; we benchmarked it (dev: behind Snowball on most rows, ahead on آ→ا)
-and commented with numbers and an offer to help rebase it on Snowball,
-https://github.com/MihaiValentin/lunr-languages/pull/109#issuecomment-5864755418. The repo is
-not public, so all of these carry their numbers inline. On 2026-10-11 the PR's author asked us to
-update it; on 2026-10-12 we opened https://github.com/theMasix/lunr-languages/pull/1 into #109's
-branch (master merged in, Snowball stemmer ported to ES5, Arabic-letter folding, ZWNJ kept,
-25 stop words; at or above the Snowball column on 33 of 35 dev rows) and replied on #109.
-- **Pagefind:**
-  - Add Persian to `pagefind_stem`, generated from Snowball 3.1.x, copying PR #1032.
-  - Add ي/ك folding and ZWNJ handling in `fossick/splitting.rs`.
-  - Update the multilingual docs table.
-- **Orama:** fix the tokenizer regex, and add the fa stemmer to `@orama/stemmers`.
-- **lunr-languages:** add `lunr.fa` (a stemmer, stop words and tests, per their CONTRIBUTING). Sent as a PR into #109's branch (2026-10-12, link above); waiting for its author to merge it.
-- **Snowball:** send test cases and fixes found by the benchmark to `persian.sbl` and snowball-data. The maintainers require written reasons for every rule, and they rejected stripping negation prefixes.
+**Status (2026-12-19): two shipped/merged, two waiting.**
+- **lunr-languages — shipped:** https://github.com/theMasix/lunr-languages/pull/1 was merged into #109 on 2026-10-12; https://github.com/MihaiValentin/lunr-languages/pull/109 was merged on 2026-10-17 and shipped in `lunr-languages` v1.23.0.
+- **Snowball — merged for 3.3.0:** https://github.com/snowballstem/snowball/pull/312 (`-ani`/`-gi`) and https://github.com/snowballstem/snowball-data/pull/43 were merged on 2026-12-12 (refactored inside `among` in `dee6682e3c21`). Point 3 of https://github.com/snowballstem/snowball/issues/304 (`ۀ`/`هٔ` ezafe folding) was implemented by `saeiddrv` and merged in https://github.com/snowballstem/snowball/pull/324 (2026-12-17). Website docs PR opened as https://github.com/snowballstem/snowball-website/pull/60 (2026-12-19). Point 4 (joined «می») is under active discussion on #304 (we shared tail-check data on 2026-12-19). `vendor/snowball/` stays on 3.1.1 until Snowball 3.3.0 is released.
+- **Pagefind — open (no reply):** Persian support proposal (https://github.com/Pagefind/pagefind/issues/1352) and unknown-word chunk bug (https://github.com/Pagefind/pagefind/issues/1351) are still open with no maintainer reply; v1.6.0 shipped without them. Once Snowball 3.3.0 lands, plan to add Persian to `pagefind_stem`, ي/ك folding and ZWNJ handling in `fossick/splitting.rs`, and update the multilingual docs table.
+- **Orama — open (PR exists):** Arabic/Persian splitter bug (https://github.com/oramasearch/orama/issues/1043) has an open community PR (https://github.com/oramasearch/orama/pull/1045) implementing the fix; no maintainer reply or release past 3.1.18 yet. Follow-up: add the fa stemmer to `@orama/stemmers`.
 
 ### Phase 4b (experimental, gated): learned lemmatizer (stemmer layer 3) — **done (2026-09-28): a word list, not a model**
 - Train the tiny character-level model on teacher labels. Compare three setups on the benchmark: Snowball alone, Snowball + lexicon, and Snowball + lexicon + model.
